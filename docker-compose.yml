@@ -1,0 +1,108 @@
+
+services:
+  redis:
+    image: redis:7.2
+    container_name: traffic_redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  postgres:
+    image: postgres:16
+    container_name: traffic_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: udp_logs
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d udp_logs"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  listener:
+    build:
+      context: .
+      dockerfile: Dockerfile.listener
+    container_name: traffic_listener
+    restart: unless-stopped
+    ports:
+      - "5009:5009"
+    environment:
+      - PYTHONUNBUFFERED=1
+    depends_on:
+      redis:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+
+  db_setup:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: traffic_db_setup
+    command: python db_setup.py
+    environment:
+      - PYTHONUNBUFFERED=1
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: traffic_app
+    command: python main.py --sim
+    environment:
+      - PYTHONUNBUFFERED=1
+    depends_on:
+      db_setup:
+        condition: service_completed_successfully
+      listener:
+        condition: service_started
+      redis:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  app_production:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: traffic_app_production
+    command: python main.py
+    environment:
+      - PYTHONUNBUFFERED=1
+    network_mode: host
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    depends_on:
+      db_setup:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    profiles:
+      - capture
+    restart: "no"
+
+volumes:
+  redis_data:
+  postgres_data:
