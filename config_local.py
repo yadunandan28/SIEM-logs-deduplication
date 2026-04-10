@@ -1,18 +1,18 @@
 import os
 
 REDIS_CONFIG = {
-    "host":             os.getenv("REDIS_HOST", "redis"),
-    "port":             int(os.getenv("REDIS_PORT", 6379)),
-    "db":               0,
-    "decode_responses": False,
+     "host":             os.getenv("REDIS_HOST", "redis"),
+     "port":             int(os.getenv("REDIS_PORT", 6379)),
+     "db":               0,
+     "decode_responses": False,
 }
 
 POSTGRES_CONFIG = {
-    "host":     os.getenv("POSTGRES_HOST",     "postgres"),
-    "port":     int(os.getenv("POSTGRES_PORT", 5432)),
-    "dbname":   os.getenv("POSTGRES_DB",       "udp_logs"),
-    "user":     os.getenv("POSTGRES_USER",     "postgres"),
-    "password": os.getenv("POSTGRES_PASSWORD", "postgres"),
+     "host":     os.getenv("POSTGRES_HOST",     "postgres"),
+     "port":     int(os.getenv("POSTGRES_PORT", 5432)),
+     "dbname":   os.getenv("POSTGRES_DB",       "udp_logs"),
+     "user":     os.getenv("POSTGRES_USER",     "postgres"),
+     "password": os.getenv("POSTGRES_PASSWORD", "postgres"),
 }
 
 LONG_TERM_TTL = 2592000
@@ -31,7 +31,6 @@ WORKER_THREADS = int(os.getenv("WORKER_THREADS", 8))
 CAPTURE_INTERFACE = os.getenv("CAPTURE_INTERFACE", "any")
 CAPTURE_FILTER    = os.getenv("CAPTURE_FILTER",    "udp")
 SCAPY_STORE       = 0
-
 
 
 
